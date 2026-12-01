@@ -980,6 +980,115 @@ ZEND_FUNCTION(plutovg_path_stroke_outline)
 	pv_path_wrap(out, return_value);
 }
 
+/* Appends segments held in memory to a path: `segments` kinds at `kinds`, one byte each, the SVG
+   letters M L Q C Z, and their numbers at `numbers`, `count` 64-bit floats in machine order (two
+   for M and L, four for Q, six for C, none for Z). Each segment is the plutovg_path_move_to,
+   _line_to, _quad_to, _cubic_to or _close call the bindings make, each number narrowed to float as
+   they narrow it. Both addresses are trusted. The kinds, the count and the elements the path would
+   grow to (plutovg_path_reserve's bound) are checked before the path is touched. */
+ZEND_FUNCTION(plutovg_path_append_segments)
+{
+	zval *zp;
+	zend_long l_kinds, l_segments, l_numbers, l_count;
+	ZEND_PARSE_PARAMETERS_START(5, 5)
+		Z_PARAM_OBJECT_OF_CLASS(zp, pv_path_ce)
+		Z_PARAM_LONG(l_kinds)
+		Z_PARAM_LONG(l_segments)
+		Z_PARAM_LONG(l_numbers)
+		Z_PARAM_LONG(l_count)
+	ZEND_PARSE_PARAMETERS_END();
+	PATH_ARG(zp, 1, path);
+	if (l_segments < 0) {
+		zend_argument_value_error(3, "must be 0 or more");
+		RETURN_THROWS();
+	}
+	if (l_count < 0) {
+		zend_argument_value_error(5, "must be 0 or more");
+		RETURN_THROWS();
+	}
+	if (l_segments != 0 && l_kinds == 0) {
+		zend_argument_value_error(2, "must be the address of the kinds, not 0");
+		RETURN_THROWS();
+	}
+	if (l_count != 0 && l_numbers == 0) {
+		zend_argument_value_error(4, "must be the address of the numbers, not 0");
+		RETURN_THROWS();
+	}
+	const unsigned char *kinds = (const unsigned char *) (uintptr_t) l_kinds;
+	const char *numbers = (const char *) (uintptr_t) l_numbers;
+	size_t segments = (size_t) l_segments, count = (size_t) l_count, used = 0;
+
+	/* What each call adds to the element array: a header and its points; on an empty path a line
+	   or curve first adds the move to (0, 0) PlutoVG makes, and a close adds nothing. */
+	const plutovg_path_element_t *elements;
+	int size = plutovg_path_get_elements(path, &elements);
+	bool empty = size == 0;
+	/* The path calls have no bound, so a path may already hold more than the bound: no room then. */
+	size_t grow = 0, room = size < PV_MAX_ELEMENTS ? (size_t) (PV_MAX_ELEMENTS - size) : 0;
+	for (size_t i = 0; i < segments; i++) {
+		size_t takes, adds;
+		switch (kinds[i]) {
+			case 'M': takes = 2; adds = 2; break;
+			case 'L': takes = 2; adds = 2; break;
+			case 'Q': takes = 4; adds = 4; break;
+			case 'C': takes = 6; adds = 4; break;
+			case 'Z': takes = 0; adds = empty ? 0 : 2; break;
+			default:
+				zend_argument_value_error(2, "must hold the kinds M, L, Q, C and Z only, segment %zu is byte %u", i, (unsigned) kinds[i]);
+				RETURN_THROWS();
+		}
+		if (takes > count - used) {
+			zend_argument_value_error(5, "must be the numbers the kinds take: segment %zu needs more than the %zu given", i, count);
+			RETURN_THROWS();
+		}
+		if (empty && kinds[i] != 'M' && kinds[i] != 'Z') {
+			adds += 2;
+		}
+		if (kinds[i] != 'Z') {
+			empty = false;
+		}
+		used += takes;
+		grow += adds;
+		if (grow > room) {
+			zend_argument_value_error(3, "must not grow the path past %d elements (it holds %d)", PV_MAX_ELEMENTS, size);
+			RETURN_THROWS();
+		}
+	}
+	if (used != count) {
+		zend_argument_value_error(5, "must be the numbers the kinds take: they take %zu, %zu given", used, count);
+		RETURN_THROWS();
+	}
+	if (segments == 0) {
+		return;
+	}
+
+	plutovg_path_reserve(path, (int) grow);
+	for (size_t i = 0; i < segments; i++) {
+		double n[6];
+		switch (kinds[i]) {
+			case 'M':
+				memcpy(n, numbers, 2 * sizeof(double)); numbers += 2 * sizeof(double);
+				plutovg_path_move_to(path, (float) n[0], (float) n[1]);
+				break;
+			case 'L':
+				memcpy(n, numbers, 2 * sizeof(double)); numbers += 2 * sizeof(double);
+				plutovg_path_line_to(path, (float) n[0], (float) n[1]);
+				break;
+			case 'Q':
+				memcpy(n, numbers, 4 * sizeof(double)); numbers += 4 * sizeof(double);
+				plutovg_path_quad_to(path, (float) n[0], (float) n[1], (float) n[2], (float) n[3]);
+				break;
+			case 'C':
+				memcpy(n, numbers, 6 * sizeof(double)); numbers += 6 * sizeof(double);
+				plutovg_path_cubic_to(path, (float) n[0], (float) n[1], (float) n[2], (float) n[3], (float) n[4], (float) n[5]);
+				break;
+			case 'Z':
+				plutovg_path_close(path);
+				break;
+		}
+	}
+}
+
 ZEND_FUNCTION(plutovg_path_extents)
 {
 	zval *zp, *zr;

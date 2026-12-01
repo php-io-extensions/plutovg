@@ -36,6 +36,8 @@ PHP and PlutoVG:
   kept alive by every handle built on the surface (canvases, textures, references). Only
   `plutovg_surface_create_for_address` (a binding addition) draws into memory the binding does not
   own; its caller vouches for the address, and the owner object passed with it is kept alive.
+  `plutovg_path_append_segments` (a binding addition) reads segment letters and numbers at two
+  addresses its caller vouches for; the letters and the count are checked before the path changes.
 - **Inputs PlutoVG would trust.** Operator values outside the enum (PlutoVG indexes a function-pointer
   table with them), any other enum out of range, a path added to itself, NaN arc angles, path
   reserves that overflow `int`, dash patterns PlutoVG's float dasher would never finish (more than

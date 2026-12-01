@@ -3,11 +3,15 @@
 /*
  * Crash sweep: calls every plutovg_* function with argument sets built from its
  * signature, each call in its own child process. A PHP exception is a pass; a
- * signal (segfault, SIGFPE, abort) or a hang is a failure. Run after any change
- * to argument checks:  php -d memory_limit=256M tools/sweep.php
+ * signal (segfault, SIGFPE, abort) or a hang is a failure. Run all of it after a
+ * change to a shared check (src/runtime.c, or another check many functions go
+ * through):  php -d memory_limit=256M tools/sweep.php
+ * After any other change, each function changed or added, all five variants:
+ *   php -d memory_limit=256M tools/sweep.php --one <name>:<0..4>
+ * (a single call exits 0 after a PHP exception; a signal, nonzero exit or hang is a failure).
  *
- * Skipped: plutovg_surface_create_for_address and plutovg_surface_blend_colour/_ramp, whose caller
- * vouches for the address.
+ * Skipped: plutovg_surface_create_for_address, whose caller vouches for the address.
+ * plutovg_path_append_segments is called with its two addresses 0.
  * Children run in a scratch directory: the file-writing functions get junk names.
  */
 
@@ -32,6 +36,9 @@ function sweep_value(ReflectionParameter $p, int $v): mixed
     $type = $p->getType();
     $name = $type instanceof ReflectionNamedType ? $type->getName() : 'mixed';
     $int = [0, -1, 1 << 20, PHP_INT_MAX, 7][$v];
+    if ($name === 'int' && $p->getDeclaringFunction()->getName() === 'plutovg_path_append_segments' && in_array($p->getName(), ['kinds', 'numbers'], true)) {
+        return 0;  // a raw address: trusted by design
+    }
     return match ($name) {
         'int' => $int,
         'float' => [0.0, -1.0, 1e9, INF, NAN][$v],
@@ -120,7 +127,7 @@ function sweep_struct(string $class, int $v): object
 }
 
 $fails = [];
-$functions = array_values(array_diff(get_extension_funcs('plutovg'), ['plutovg_surface_create_for_address', 'plutovg_surface_blend_colour', 'plutovg_surface_blend_ramp']));
+$functions = array_values(array_diff(get_extension_funcs('plutovg'), ['plutovg_surface_create_for_address']));
 $cwd = sys_get_temp_dir() . '/plutovg-sweep-' . getmypid();
 @mkdir($cwd);
 sort($functions);

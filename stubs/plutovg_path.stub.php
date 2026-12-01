@@ -114,6 +114,17 @@ function plutovg_path_clone_dashed(plutovg_path $path, float $offset, array $das
  */
 function plutovg_path_stroke_outline(plutovg_path $path, float $width, int $cap, int $join, float $miter_limit): plutovg_path {}
 
+/**
+ * Binding addition: appends segments held in memory to $path, as the same plutovg_path_move_to,
+ * _line_to, _quad_to, _cubic_to and _close calls would. $kinds is the address of $segments bytes,
+ * one a segment, the SVG letters M L Q C Z; $numbers the address of their $count 64-bit floats in
+ * machine order (two for M and L, four for Q, six for C, none for Z), each narrowed to PlutoVG's
+ * 32-bit float as those calls narrow it. The addresses are trusted. A kind that is none of the five,
+ * a $count the kinds do not take exactly, or more elements than plutovg_path_reserve() allows throws
+ * a ValueError and leaves the path as it was. No segments is no change.
+ */
+function plutovg_path_append_segments(plutovg_path $path, int $kinds, int $segments, int $numbers, int $count): void {}
+
 function plutovg_path_extents(plutovg_path $path, ?plutovg_rect $extents, bool $tight): float {}
 
 function plutovg_path_length(plutovg_path $path): float {}

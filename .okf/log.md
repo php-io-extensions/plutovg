@@ -1,5 +1,8 @@
 # Log
 
+- 2026-11-30: removed `plutovg_surface_blend_colour()`, `plutovg_surface_blend_ramp()` and the `PLUTOVG_MEMORY_*` constants they took, with BlendTest and their sweep exclusion: they blended with another package's arithmetic, not PlutoVG's.
+- 2026-11-30: `plutovg_path_append_segments()` refuses to grow a path the path calls already took past 2^24 elements (the bound's room is 0 there, not a wrapped size); an append that adds nothing is no change and not refused. Pest 82 passed on NTS and ZTS; `--one` clean for all five variants.
+- 2026-11-30: addition `plutovg_path_append_segments()`: segment letters M L Q C Z and their 64-bit numbers at two trusted addresses, appended through PlutoVG's own path calls in one call, each number narrowed to float; kinds, count and the 2^24-element bound checked before the path changes. The full sweep is for shared checks only; any other change sweeps each changed function with `--one`. Pest 81 passed on NTS and ZTS; `--one` clean for all five variants.
 - 2026-11-15: addition `plutovg_path_stroke_outline()`: PlutoVG's internal FreeType-derived stroker (plutovg-ft-stroker.c) run on a path and exported as a new path. Filled, it matches `plutovg_canvas_stroke_path()` pixel for pixel (40 random paths in StrokeOutlineTest). Pest 69 passed on NTS and ZTS; sweep clean.
 - 2026-11-15: `plutovg_surface_get_data()` now returns the address by default; `$copy: true` returns the string copy (not copying is the default).
 - 2026-11-15: `plutovg_surface_get_data()` takes `bool $copy = true`; false returns the pixel address C returns, copying nothing. The `plutovg_surface_get_data_address()` addition is removed (it did the same). Pest 57 passed on NTS and ZTS.
