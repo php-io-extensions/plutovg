@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 58bf4809a1e965c258eb58fbdb8eaac1eed5f426 */
+ * Stub hash: ff6b868872137136d43b683ee06e04dcc3df395e */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_plutovg_color_init_rgb, 0, 4, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, color, plutovg_color, 0)
@@ -165,6 +165,16 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_plutovg_convert_rgba_to_argb arginfo_plutovg_convert_argb_to_rgba
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_plutovg_buffer_create, 0, 1, plutovg_buffer, 0)
+	ZEND_ARG_TYPE_INFO(0, size, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_plutovg_buffer_get_data, 0, 1, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, buffer, plutovg_buffer, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_plutovg_buffer_get_size arginfo_plutovg_buffer_get_data
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_plutovg_paint_create_rgb, 0, 3, plutovg_paint, 0)
 	ZEND_ARG_TYPE_INFO(0, r, IS_DOUBLE, 0)
 	ZEND_ARG_TYPE_INFO(0, g, IS_DOUBLE, 0)
@@ -258,6 +268,9 @@ ZEND_FUNCTION(plutovg_surface_write_to_png_stream);
 ZEND_FUNCTION(plutovg_surface_write_to_jpg_stream);
 ZEND_FUNCTION(plutovg_convert_argb_to_rgba);
 ZEND_FUNCTION(plutovg_convert_rgba_to_argb);
+ZEND_FUNCTION(plutovg_buffer_create);
+ZEND_FUNCTION(plutovg_buffer_get_data);
+ZEND_FUNCTION(plutovg_buffer_get_size);
 ZEND_FUNCTION(plutovg_paint_create_rgb);
 ZEND_FUNCTION(plutovg_paint_create_rgba);
 ZEND_FUNCTION(plutovg_paint_create_color);
@@ -302,6 +315,9 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(plutovg_surface_write_to_jpg_stream, arginfo_plutovg_surface_write_to_jpg_stream)
 	ZEND_FE(plutovg_convert_argb_to_rgba, arginfo_plutovg_convert_argb_to_rgba)
 	ZEND_FE(plutovg_convert_rgba_to_argb, arginfo_plutovg_convert_rgba_to_argb)
+	ZEND_FE(plutovg_buffer_create, arginfo_plutovg_buffer_create)
+	ZEND_FE(plutovg_buffer_get_data, arginfo_plutovg_buffer_get_data)
+	ZEND_FE(plutovg_buffer_get_size, arginfo_plutovg_buffer_get_size)
 	ZEND_FE(plutovg_paint_create_rgb, arginfo_plutovg_paint_create_rgb)
 	ZEND_FE(plutovg_paint_create_rgba, arginfo_plutovg_paint_create_rgba)
 	ZEND_FE(plutovg_paint_create_color, arginfo_plutovg_paint_create_color)

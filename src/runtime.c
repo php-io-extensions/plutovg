@@ -15,7 +15,7 @@
 #include "../stubs/plutovg_structs_arginfo.h"
 #include "../stubs/plutovg_constants_arginfo.h"
 
-zend_class_entry *pv_surface_ce, *pv_paint_ce, *pv_canvas_ce, *pv_font_face_ce, *pv_font_face_cache_ce;
+zend_class_entry *pv_surface_ce, *pv_paint_ce, *pv_canvas_ce, *pv_font_face_ce, *pv_font_face_cache_ce, *pv_buffer_ce;
 zend_class_entry *pv_point_ce, *pv_rect_ce, *pv_matrix_ce, *pv_color_ce, *pv_gradient_stop_ce,
 	*pv_path_element_header_ce, *pv_path_element_ce, *pv_path_ce, *pv_path_iterator_ce, *pv_text_iterator_ce;
 
@@ -246,6 +246,7 @@ ZEND_METHOD(plutovg_paint, __construct) { ZEND_PARSE_PARAMETERS_NONE(); }
 ZEND_METHOD(plutovg_canvas, __construct) { ZEND_PARSE_PARAMETERS_NONE(); }
 ZEND_METHOD(plutovg_font_face, __construct) { ZEND_PARSE_PARAMETERS_NONE(); }
 ZEND_METHOD(plutovg_font_face_cache, __construct) { ZEND_PARSE_PARAMETERS_NONE(); }
+ZEND_METHOD(plutovg_buffer, __construct) { ZEND_PARSE_PARAMETERS_NONE(); }
 
 static zend_object *pv_handle_create(zend_class_entry *ce)
 {
@@ -274,6 +275,8 @@ void pv_handle_release(zend_object *o)
 		plutovg_canvas_destroy(ptr);
 	} else if (o->ce == pv_font_face_ce) {
 		plutovg_font_face_destroy(ptr);
+	} else if (o->ce == pv_buffer_ce) {
+		free(ptr);
 	} else {
 		plutovg_font_face_cache_destroy(ptr);
 	}
@@ -519,6 +522,15 @@ bool pv_stops(HashTable *stops, zend_long nstops, plutovg_gradient_stop_t **out,
 	return true;
 }
 
+bool pv_byte_size(zend_long size, uint32_t arg_num)
+{
+	if (size < 1 || size > INT_MAX) {
+		zend_argument_value_error(arg_num, "must be between 1 and %d", INT_MAX);
+		return false;
+	}
+	return true;
+}
+
 bool pv_enum(zend_long value, zend_long max, const char *prefix, uint32_t arg_num)
 {
 	if (value < 0 || value > max) {
@@ -602,12 +614,13 @@ void pv_runtime_minit(int module_number)
 	pv_handle_handlers.free_obj = pv_handle_free;
 	pv_handle_handlers.get_gc = pv_handle_gc;
 	pv_handle_handlers.clone_obj = NULL;
-	zend_class_entry **handles[] = { &pv_surface_ce, &pv_paint_ce, &pv_canvas_ce, &pv_font_face_ce, &pv_font_face_cache_ce };
+	zend_class_entry **handles[] = { &pv_surface_ce, &pv_paint_ce, &pv_canvas_ce, &pv_font_face_ce, &pv_font_face_cache_ce, &pv_buffer_ce };
 	pv_surface_ce = register_class_plutovg_surface();
 	pv_paint_ce = register_class_plutovg_paint();
 	pv_canvas_ce = register_class_plutovg_canvas();
 	pv_font_face_ce = register_class_plutovg_font_face();
 	pv_font_face_cache_ce = register_class_plutovg_font_face_cache();
+	pv_buffer_ce = register_class_plutovg_buffer();
 	for (size_t i = 0; i < sizeof(handles) / sizeof(handles[0]); i++) {
 		(*handles[i])->create_object = pv_handle_create;
 	}

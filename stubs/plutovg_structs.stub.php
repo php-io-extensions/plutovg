@@ -114,6 +114,16 @@ final class plutovg_surface
 }
 
 /**
+ * Binding addition: plain native bytes the binding allocates, zeroed. Freed when the object goes.
+ * @not-serializable
+ * @strict-properties
+ */
+final class plutovg_buffer
+{
+    private function __construct() {}
+}
+
+/**
  * plutovg_paint_t: one reference to a paint.
  * @not-serializable
  */

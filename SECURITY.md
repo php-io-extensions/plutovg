@@ -38,6 +38,8 @@ PHP and PlutoVG:
   own; its caller vouches for the address, and the owner object passed with it is kept alive.
   `plutovg_path_append_segments` (a binding addition) reads segment letters and numbers at two
   addresses its caller vouches for; the letters and the count are checked before the path changes.
+  `plutovg_buffer_create` (a binding addition) allocates native bytes outside `memory_limit`, zeroed
+  and freed when the object goes; the address it gives is only as safe as the call it is handed to.
 - **Inputs PlutoVG would trust.** Operator values outside the enum (PlutoVG indexes a function-pointer
   table with them), any other enum out of range, a path added to itself, NaN arc angles, path
   reserves that overflow `int`, dash patterns PlutoVG's float dasher would never finish (more than

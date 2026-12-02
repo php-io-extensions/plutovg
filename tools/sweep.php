@@ -53,6 +53,7 @@ function sweep_value(ReflectionParameter $p, int $v): mixed
         'plutovg_path' => sweep_path($v),
         'plutovg_font_face' => sweep_face($v),
         'plutovg_font_face_cache' => plutovg_font_face_cache_create(),
+        'plutovg_buffer' => plutovg_buffer_create([1, 4, 1 << 20, 7, 4096][$v]),
         default => class_exists($name) ? sweep_struct($name, $v) : null,
     };
 }

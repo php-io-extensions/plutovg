@@ -9,7 +9,13 @@
 #include "php.h"
 #include "plutovg.h"
 
-extern zend_class_entry *pv_surface_ce, *pv_paint_ce, *pv_canvas_ce, *pv_font_face_ce, *pv_font_face_cache_ce;
+extern zend_class_entry *pv_surface_ce, *pv_paint_ce, *pv_canvas_ce, *pv_font_face_ce, *pv_font_face_cache_ce, *pv_buffer_ce;
+
+/* A plutovg_buffer's C side: its size, then its bytes. */
+typedef struct {
+	size_t size;
+	unsigned char data[];
+} pv_buffer_t;
 
 /*
  * Surfaces, paints, canvases, font faces and caches: one reference each, plus `keep`, the PHP values
@@ -92,6 +98,9 @@ bool pv_dash_bound(const float *dashes, int ndashes, const plutovg_path_t *path,
 
 /* Gradient stops: $nstops plutovg_gradient_stop from a list (emalloc'd into *out, NULL when 0). */
 bool pv_stops(HashTable *stops, zend_long nstops, plutovg_gradient_stop_t **out, uint32_t arg_num);
+
+/* A byte count: 1 .. INT_MAX, the bound every stride * height check in the binding holds to. */
+bool pv_byte_size(zend_long size, uint32_t arg_num);
 
 /* An enum argument within [0, max]. */
 bool pv_enum(zend_long value, zend_long max, const char *prefix, uint32_t arg_num);

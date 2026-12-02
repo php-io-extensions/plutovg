@@ -96,6 +96,18 @@ function plutovg_convert_argb_to_rgba(string|int|null &$dst, string|int $src, in
 
 function plutovg_convert_rgba_to_argb(string|int|null &$dst, string|int $src, int $width, int $height, int $stride): void {}
 
+/**
+ * Binding addition: $size zeroed bytes of native memory, outside memory_limit, for a converter's
+ * destination or any other memory a call takes by address. Throws an Error when the allocation fails.
+ */
+function plutovg_buffer_create(int $size): plutovg_buffer {}
+
+/** Binding addition: the buffer's address, stable for the object's life. */
+function plutovg_buffer_get_data(plutovg_buffer $buffer): int {}
+
+/** Binding addition: the buffer's size in bytes. */
+function plutovg_buffer_get_size(plutovg_buffer $buffer): int {}
+
 function plutovg_paint_create_rgb(float $r, float $g, float $b): plutovg_paint {}
 
 function plutovg_paint_create_rgba(float $r, float $g, float $b, float $a): plutovg_paint {}

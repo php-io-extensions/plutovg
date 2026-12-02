@@ -623,6 +623,46 @@ ZEND_FUNCTION(plutovg_convert_rgba_to_argb)
 	pv_convert(INTERNAL_FUNCTION_PARAM_PASSTHRU, plutovg_convert_rgba_to_argb);
 }
 
+/* ---- buffers --------------------------------------------------------------------------------- */
+
+ZEND_FUNCTION(plutovg_buffer_create)
+{
+	zend_long size;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(size)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!pv_byte_size(size, 1)) {
+		RETURN_THROWS();
+	}
+	pv_buffer_t *buffer = calloc(1, sizeof(pv_buffer_t) + (size_t) size);
+	if (!buffer) {
+		zend_throw_error(NULL, "out of memory allocating a buffer of " ZEND_LONG_FMT " bytes", size);
+		RETURN_THROWS();
+	}
+	buffer->size = (size_t) size;
+	pv_handle_wrap(pv_buffer_ce, buffer, NULL, return_value);
+}
+
+ZEND_FUNCTION(plutovg_buffer_get_data)
+{
+	zval *zb;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zb, pv_buffer_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	pv_buffer_t *buffer = pv_handle_arg(zb, 1);
+	RETURN_LONG((zend_long) (uintptr_t) buffer->data);
+}
+
+ZEND_FUNCTION(plutovg_buffer_get_size)
+{
+	zval *zb;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zb, pv_buffer_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	pv_buffer_t *buffer = pv_handle_arg(zb, 1);
+	RETURN_LONG((zend_long) buffer->size);
+}
+
 /* ---- paints ---------------------------------------------------------------------------------- */
 
 ZEND_FUNCTION(plutovg_paint_create_rgb)

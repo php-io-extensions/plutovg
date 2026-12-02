@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 8a0de7d3e4133b8875902b7a0a197e5fe0aa62a0 */
+ * Stub hash: a530f9c4419f1bab092c30bdb7357fd7a02ebf29 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_plutovg_point___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, x, IS_DOUBLE, 0, "0.0")
@@ -53,6 +53,8 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_plutovg_surface___construct arginfo_class_plutovg_path___construct
 
+#define arginfo_class_plutovg_buffer___construct arginfo_class_plutovg_path___construct
+
 #define arginfo_class_plutovg_paint___construct arginfo_class_plutovg_path___construct
 
 #define arginfo_class_plutovg_canvas___construct arginfo_class_plutovg_path___construct
@@ -72,6 +74,7 @@ ZEND_METHOD(plutovg_path, __construct);
 ZEND_METHOD(plutovg_path_iterator, __construct);
 ZEND_METHOD(plutovg_text_iterator, __construct);
 ZEND_METHOD(plutovg_surface, __construct);
+ZEND_METHOD(plutovg_buffer, __construct);
 ZEND_METHOD(plutovg_paint, __construct);
 ZEND_METHOD(plutovg_canvas, __construct);
 ZEND_METHOD(plutovg_font_face, __construct);
@@ -129,6 +132,11 @@ static const zend_function_entry class_plutovg_text_iterator_methods[] = {
 
 static const zend_function_entry class_plutovg_surface_methods[] = {
 	ZEND_ME(plutovg_surface, __construct, arginfo_class_plutovg_surface___construct, ZEND_ACC_PRIVATE)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_plutovg_buffer_methods[] = {
+	ZEND_ME(plutovg_buffer, __construct, arginfo_class_plutovg_buffer___construct, ZEND_ACC_PRIVATE)
 	ZEND_FE_END
 };
 
@@ -393,6 +401,16 @@ static zend_class_entry *register_class_plutovg_surface(void)
 
 	INIT_CLASS_ENTRY(ce, "plutovg_surface", class_plutovg_surface_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_plutovg_buffer(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "plutovg_buffer", class_plutovg_buffer_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NO_DYNAMIC_PROPERTIES|ZEND_ACC_NOT_SERIALIZABLE);
 
 	return class_entry;
 }
